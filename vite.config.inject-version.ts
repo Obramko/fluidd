@@ -39,7 +39,7 @@ const vitePluginInjectVersion = (): Plugin => {
         fileName: 'release_info.json',
         source: JSON.stringify({
           project_name: 'fluidd',
-          project_owner: 'fluidd-core',
+          project_owner: 'Obramko',
           version
         })
       })

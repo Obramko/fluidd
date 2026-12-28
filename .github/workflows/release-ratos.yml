@@ -1,0 +1,52 @@
+# Builds the fork's releases. Moonraker's `type: web` updater downloads the first
+# file of the latest release, compares the release's name with the version in
+# `release_info.json`, and finds the release to roll back to by its tag. So the
+# tag, the name and `v` + the version in package.json have to be the same.
+name: Release (RatOS)
+
+on:
+  push:
+    tags:
+      - 'v*-ratos.*'
+
+concurrency:
+  group: release-${{ github.ref }}
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build
+    uses: ./.github/workflows/_build.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download fluidd dist
+        uses: actions/download-artifact@v8
+        with:
+          name: fluidd-${{ github.sha }}
+          path: ./dist
+
+      - name: Check the version
+        run: |
+          test "$(jq -r .version dist/release_info.json)" = "$GITHUB_REF_NAME"
+
+      - name: Create Artifact
+        run: |
+          cd ./dist
+          zip -r ../fluidd.zip ./
+
+      - name: Create Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          name: ${{ github.ref_name }}
+          files: ./fluidd.zip
+          draft: true
