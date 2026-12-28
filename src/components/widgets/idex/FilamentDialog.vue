@@ -25,13 +25,20 @@
             :key="extruder.key"
             class="px-0 flex-grow-1"
             :color="index === toolhead ? 'primary' : undefined"
-            :disabled="!singleMode"
+            :disabled="!singleMode || (pausedToolhead !== undefined && index !== pausedToolhead)"
             @click="selectToolhead(index)"
           >
             T{{ index }}
           </app-btn>
         </app-btn-group>
       </app-named-container>
+
+      <div
+        v-if="pausedToolhead !== undefined"
+        class="text-caption secondary--text"
+      >
+        {{ $t('app.ratos.filament.msg.paused_toolhead', { toolhead: pausedToolhead }) }}
+      </div>
 
       <div
         v-if="loadedFilament"
@@ -122,6 +129,21 @@ export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin, Id
     return this.extruder?.config.max_temp ?? 300
   }
 
+  /**
+   * During a pause RatOS ignores the TOOLHEAD parameter and uses the toolhead
+   * that was printing, unless the print was in copy or mirror mode.
+   */
+  get pausedToolhead(): number | undefined {
+    const pauseMacro: Macro | undefined = this.$typedGetters['macros/getMacroByName']('PAUSE')
+    const { idex_mode, idex_toolhead } = pauseMacro?.variables ?? {}
+
+    return this.printerPaused &&
+      typeof idex_toolhead === 'number' &&
+      !/^(?:copy|mirror)$/i.test(String(idex_mode))
+      ? idex_toolhead
+      : undefined
+  }
+
   get toolMacro(): Macro | undefined {
     return this.$typedGetters['macros/getMacroByName'](`T${this.toolhead}`)
   }
@@ -156,7 +178,7 @@ export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin, Id
     if (value) {
       const active = this.extruders.findIndex(({ key }) => key === this.activeExtruder?.key)
 
-      this.selectToolhead(Math.max(active, 0))
+      this.selectToolhead(this.pausedToolhead ?? Math.max(active, 0))
     }
   }
 
