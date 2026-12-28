@@ -1522,6 +1522,8 @@ app:
       restore_backup: Restore Backup
       delete_backup: Delete Backup
   ratos:
+    bedmesh:
+      profiles: Profiles
     console:
       height: Height on the dashboard
     extruder:

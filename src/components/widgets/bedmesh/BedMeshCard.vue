@@ -19,6 +19,8 @@
         {{ $t('app.general.btn.calibrate') }}
       </app-btn>
 
+      <bed-mesh-profiles-menu v-if="!fullscreen && !$vuetify.breakpoint.xsOnly" />
+
       <v-tooltip bottom>
         <template #activator="{ on, attrs }">
           <app-btn
@@ -65,10 +67,12 @@ import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { AppMeshes, MatrixType } from '@/store/mesh/types'
 import BedMeshChart from './BedMeshChart.vue'
+import BedMeshProfilesMenu from './BedMeshProfilesMenu.vue'
 
 @Component({
   components: {
-    BedMeshChart
+    BedMeshChart,
+    BedMeshProfilesMenu
   }
 })
 export default class BedMeshCard extends Mixins(StateMixin, ToolheadMixin, BrowserMixin) {
