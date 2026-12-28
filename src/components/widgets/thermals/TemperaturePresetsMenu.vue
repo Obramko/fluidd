@@ -71,7 +71,7 @@ export default class TemperaturePresetsMenu extends Mixins(StateMixin) {
   get presets(): TemperaturePreset[] {
     const presets: TemperaturePreset[] = this.$typedGetters['config/getTempPresets']
 
-    return presets.filter(({ visible }) => visible)
+    return presets.filter(({ visible }) => visible !== false)
   }
 }
 </script>
