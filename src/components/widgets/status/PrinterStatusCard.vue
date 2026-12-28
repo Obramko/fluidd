@@ -68,6 +68,7 @@
 import { Component, Mixins, Watch } from 'vue-property-decorator'
 import { SocketActions } from '@/api/socketActions'
 import AfcMixin from '@/mixins/afc'
+import FilamentCheckMixin from '@/mixins/filamentCheck'
 import StateMixin from '@/mixins/state'
 import type { TimeEstimates } from '@/store/printer/types'
 import getFilePaths from '@/util/get-file-paths'
@@ -82,7 +83,7 @@ import StatusTab from './StatusTab.vue'
     ReprintTab
   }
 })
-export default class PrinterStatusCard extends Mixins(StateMixin, AfcMixin) {
+export default class PrinterStatusCard extends Mixins(StateMixin, AfcMixin, FilamentCheckMixin) {
   tab = 0
 
   // If the user has no history plugin, and there's no print running..
@@ -120,9 +121,11 @@ export default class PrinterStatusCard extends Mixins(StateMixin, AfcMixin) {
     }
   }
 
-  handlePrint(filename: string) {
+  async handlePrint(filename: string) {
     const { rootPath, filename: filenameOnly } = getFilePaths(filename, 'gcodes')
     const fileWithMeta = this.$typedGetters['files/getFile'](rootPath, filenameOnly)
+
+    if (!(await this.confirmFilaments(fileWithMeta))) return
 
     // AFC check — show lane mapping dialog when AFC is installed. If metadata
     // is not yet loaded we open the dialog anyway (it will fetch on open);

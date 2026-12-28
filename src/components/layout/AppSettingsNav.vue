@@ -43,6 +43,11 @@ export default class AppSettingsNav extends Vue {
       { name: this.$tc('app.setting.title.camera', 2), hash: '#camera', visible: true },
       { name: this.$t('app.setting.title.tool'), hash: '#toolhead', visible: true },
       { name: this.$t('app.setting.title.thermal_presets'), hash: '#presets', visible: true },
+      {
+        name: this.$t('app.ratos.filament.title.profiles'),
+        hash: '#filaments',
+        visible: this.supportsIdex
+      },
       { name: this.$t('app.setting.title.gcode_preview'), hash: '#gcodePreview', visible: true },
       {
         name: this.$t('app.general.title.timelapse'),
@@ -74,6 +79,10 @@ export default class AppSettingsNav extends Vue {
 
   get supportsSpoolman(): boolean {
     return this.$typedGetters['server/componentSupport']('spoolman')
+  }
+
+  get supportsIdex(): boolean {
+    return this.$typedState.printer.printer.dual_carriage != null
   }
 
   get supportsMmu(): boolean {

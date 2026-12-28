@@ -27,6 +27,7 @@ declare module 'vue' {
     AppColorPicker: typeof import('./src/components/ui/AppColorPicker.vue')['default']
     AppColumnPicker: typeof import('./src/components/ui/AppColumnPicker.vue')['default']
     AppConfirmDialog: typeof import('./src/components/common/AppConfirmDialog.vue')['default']
+    AppCustomNavItems: typeof import('./src/components/layout/AppCustomNavItems.vue')['default']
     AppDataTableCellColors: typeof import('./src/components/ui/AppDataTableCellColors.vue')['default']
     AppDataTableCellMetadataErrors: typeof import('./src/components/ui/AppDataTableCellMetadataErrors.vue')['default']
     AppDataTableCellTemps: typeof import('./src/components/ui/AppDataTableCellTemps.vue')['default']

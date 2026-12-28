@@ -13,6 +13,7 @@ import { config } from './config'
 import { console } from './console'
 import { database } from './database'
 import { extensions } from './extensions'
+import { filamentProfiles } from './filamentProfiles'
 import { files } from './files'
 import { firmware } from './firmware'
 import { gcodePreview } from './gcodePreview'
@@ -67,7 +68,8 @@ export const storeOptions = {
     sensors,
     database,
     analysis,
-    afc
+    afc,
+    filamentProfiles
   } satisfies RootModules,
   mutations: {},
   actions: {

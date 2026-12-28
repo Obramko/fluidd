@@ -9,6 +9,7 @@ import type { config } from './config'
 import type { console } from './console'
 import type { database } from './database'
 import type { extensions } from './extensions'
+import type { filamentProfiles } from './filamentProfiles'
 import type { files } from './files'
 import type { firmware } from './firmware'
 import type { gcodePreview } from './gcodePreview'
@@ -63,6 +64,7 @@ type RootModulesType = {
   database: typeof database
   analysis: typeof analysis
   afc: typeof afc
+  filamentProfiles: typeof filamentProfiles
 }
 
 type RootStateType<TModules> = {

@@ -47,6 +47,21 @@
         {{ loadedFilament }}
       </div>
 
+      <v-select
+        v-if="takesProfile && profiles.length > 0"
+        v-model="profile"
+        class="mt-4"
+        :items="profiles"
+        :item-text="profileText"
+        return-object
+        clearable
+        outlined
+        dense
+        hide-details
+        :label="$t('app.ratos.filament.label.profile')"
+        @change="temperature = profile?.temp ?? suggestedTemperature"
+      />
+
       <v-text-field
         v-model.number="temperature"
         class="mt-4"
@@ -73,9 +88,11 @@ import { Component, Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
 import IdexMixin from '@/mixins/idex'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
+import type { FilamentProfile } from '@/store/filamentProfiles/types'
 import type { Macro } from '@/store/macros/types'
 import type { Extruder, KnownExtruder } from '@/store/printer/types'
 import type { Spool } from '@/store/spoolman/types'
+import { isKnown } from '@/util/filament-check'
 import { gcodeCommandBuilder } from '@/util/gcode-helpers'
 import gcodeMacroParams from '@/util/gcode-macro-params'
 
@@ -91,9 +108,16 @@ export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin, Id
   @Prop({ type: Object, required: true })
   readonly macro!: Macro
 
+  /**
+   * If the macro loads filament rather than unloads it.
+   */
+  @Prop({ type: Boolean })
+  readonly isLoad!: boolean
+
   valid = true
   toolhead = 0
   temperature = 0
+  profile: FilamentProfile | null = null
 
   get macroName(): string {
     return this.macro.name.toUpperCase()
@@ -157,11 +181,28 @@ export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin, Id
   get loadedFilament(): string {
     const { filament_name, filament_type } = this.toolMacro?.variables ?? {}
 
-    return this.spool?.filament_name || [filament_type, filament_name].filter(Boolean).join(' – ')
+    return this.spool?.filament_name || [filament_type, filament_name].filter(isKnown).join(' – ')
+  }
+
+  get profiles(): FilamentProfile[] {
+    const profiles: FilamentProfile[] = this.$typedGetters['filamentProfiles/getFilamentProfiles']
+
+    return profiles.filter(({ visible }) => visible !== false)
+  }
+
+  get macroParams() {
+    return gcodeMacroParams(this.macro.config?.gcode ?? '')
+  }
+
+  /**
+   * RatOS stores the name and the type of the loaded filament for the tool.
+   */
+  get takesProfile(): boolean {
+    return this.isLoad && this.macroParams.some(({ name }) => name.toUpperCase() === '_TYPE')
   }
 
   get suggestedTemperature(): number {
-    const defaultTemperature = gcodeMacroParams(this.macro.config?.gcode ?? '').find(
+    const defaultTemperature = this.macroParams.find(
       ({ name }) => name.toUpperCase() === 'TEMP'
     )?.value
 
@@ -176,20 +217,43 @@ export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin, Id
   @Watch('open')
   onOpenChanged(value: boolean) {
     if (value) {
+      this.profile = null
+
       const active = this.extruders.findIndex(({ key }) => key === this.activeExtruder?.key)
 
       this.selectToolhead(this.pausedToolhead ?? Math.max(active, 0))
     }
   }
 
+  profileText({ type, name }: FilamentProfile): string {
+    return `${type} – ${name}`
+  }
+
   selectToolhead(toolhead: number) {
     this.toolhead = toolhead
-    this.temperature = this.suggestedTemperature
+    this.temperature = this.profile?.temp ?? this.suggestedTemperature
+  }
+
+  /**
+   * The values carry quotes of their own, because RatOS passes them on to its
+   * other macros without any.
+   */
+  get profileParams(): Record<string, string> {
+    return this.profile
+      ? {
+          _NAME: `"${this.profile.name}"`,
+          _TYPE: `"${this.profile.type}"`
+        }
+      : {}
   }
 
   handleSubmit() {
     this.sendGcode(
-      gcodeCommandBuilder(this.macroName, { TOOLHEAD: this.toolhead, TEMP: this.temperature }),
+      gcodeCommandBuilder(this.macroName, {
+        TOOLHEAD: this.toolhead,
+        TEMP: this.temperature,
+        ...this.profileParams
+      }),
       `${this.$waits.onMacro}${this.macroName}`
     )
     this.open = false

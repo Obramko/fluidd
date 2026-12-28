@@ -20,6 +20,7 @@
         <camera-settings />
         <toolhead-settings />
         <preset-settings />
+        <filament-profile-settings v-if="supportsIdex" />
         <gcode-preview-settings />
         <timelapse-settings v-if="supportsTimelapse" />
         <mmu-settings v-if="supportsMmu" />
@@ -43,6 +44,7 @@ import FileEditorSettings from '@/components/settings/FileEditorSettings.vue'
 import FirmwareSettings from '@/components/settings/FirmwareSettings.vue'
 import GcodePreviewSettings from '@/components/settings/GcodePreviewSettings.vue'
 import GeneralSettings from '@/components/settings/GeneralSettings.vue'
+import FilamentProfileSettings from '@/components/settings/idex/FilamentProfileSettings.vue'
 import MacroSettings from '@/components/settings/macros/MacroSettings.vue'
 import MmuSettings from '@/components/settings/MmuSettings.vue'
 import PresetSettings from '@/components/settings/presets/PresetSettings.vue'
@@ -61,6 +63,7 @@ import WarningsSettings from '@/components/settings/WarningsSettings.vue'
     MacroSettings,
     GeneralSettings,
     PresetSettings,
+    FilamentProfileSettings,
     CameraSettings,
     ToolheadSettings,
     ThemeSettings,
@@ -93,6 +96,10 @@ export default class Settings extends Mixins(StateMixin) {
 
   get supportsSpoolman(): boolean {
     return this.$typedGetters['server/componentSupport']('spoolman')
+  }
+
+  get supportsIdex(): boolean {
+    return this.$typedState.printer.printer.dual_carriage != null
   }
 
   get supportsMmu(): boolean {

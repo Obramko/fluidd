@@ -181,6 +181,7 @@
       v-if="filamentMacro"
       v-model="filamentDialogOpen"
       :macro="filamentMacro"
+      :is-load="filamentMacro.name === loadFilamentMacro?.name"
     />
   </collapsable-card>
 </template>

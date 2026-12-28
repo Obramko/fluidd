@@ -1534,11 +1534,22 @@ app:
       title: Extruder
     filament:
       label:
+        profile: Filament
         temperature: Temperature
         toolhead: Toolhead
+        type: Type
       msg:
+        confirm_remove: Are you sure you want to remove %{name}?
+        mismatch: "T%{tool}: sliced for %{expected}, loaded with %{loaded}"
         paused_toolhead: The print is paused, so RatOS uses T%{toolhead}
+        print_anyway: Print anyway?
         single_mode_only: Switch to single mode to load or unload the filament of one toolhead
+        type_hint: As in the slicer. It is compared with the file before a print.
+      title:
+        add_profile: Add filament
+        edit_profile: Edit filament
+        mismatch: Another filament is loaded
+        profiles: Filaments
     idex:
       copy: Copy
       mirror: Mirror

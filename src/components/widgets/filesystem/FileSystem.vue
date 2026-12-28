@@ -142,6 +142,7 @@ import { Component, Prop, Mixins, Watch } from 'vue-property-decorator'
 import type { DataTableHeader } from 'vuetify'
 import { SocketActions } from '@/api/socketActions'
 import AfcMixin from '@/mixins/afc'
+import FilamentCheckMixin from '@/mixins/filamentCheck'
 import FilesMixin from '@/mixins/files'
 import ServicesMixin from '@/mixins/services'
 import StateMixin from '@/mixins/state'
@@ -189,7 +190,13 @@ import FileSystemToolbar from './FileSystemToolbar.vue'
     FilePreviewDialog
   }
 })
-export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesMixin, AfcMixin) {
+export default class FileSystem extends Mixins(
+  StateMixin,
+  FilesMixin,
+  ServicesMixin,
+  AfcMixin,
+  FilamentCheckMixin
+) {
   // Can be a list of roots, or a single root.
   @Prop({ type: [String, Array], required: true })
   readonly roots!: string | string[]
@@ -957,8 +964,10 @@ export default class FileSystem extends Mixins(StateMixin, FilesMixin, ServicesM
    * Core file handling.
    * ===========================================================================
    */
-  handlePrint(file: AppFile | AppFileWithMeta) {
+  async handlePrint(file: AppFile | AppFileWithMeta) {
     if (this.disabled) return
+
+    if (!(await this.confirmFilaments(file))) return
 
     const filename = file.path ? `${file.path}/${file.filename}` : file.filename
 
