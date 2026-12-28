@@ -2,6 +2,7 @@
   <div>
     <v-card-text>
       <tool-change-commands />
+      <idex-mode-control />
 
       <v-row
         justify="space-between"
@@ -44,6 +45,7 @@
 
 <script lang="ts">
 import { Component, Mixins } from 'vue-property-decorator'
+import IdexModeControl from '@/components/widgets/idex/IdexModeControl.vue'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { ToolheadControlStyle } from '@/store/config/types'
@@ -73,7 +75,8 @@ import ZHeightAdjust from './ZHeightAdjust.vue'
     PressureAdvanceAdjust,
     ExtruderStats,
     ExtruderSteppers,
-    ToolChangeCommands
+    ToolChangeCommands,
+    IdexModeControl
   }
 })
 export default class Toolhead extends Mixins(StateMixin, ToolheadMixin) {

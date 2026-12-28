@@ -1521,3 +1521,9 @@ app:
     tooltip:
       restore_backup: Restore Backup
       delete_backup: Delete Backup
+  ratos:
+    idex:
+      copy: Copy
+      mirror: Mirror
+      park: Park
+      single: Single

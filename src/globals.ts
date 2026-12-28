@@ -675,6 +675,7 @@ export const Waits = Object.freeze({
   onSetUnretractExtraLength: 'onSetUnretractExtraLength',
   onSetZHopHeight: 'onSetZHopHeight',
   onExtruderChange: 'onExtruderChange',
+  onIdexMode: 'onIdexMode',
   onLoadLanguage: 'onLoadLanguage',
   onFileSystem: 'onFileSystem',
   onFileSystemRoots: 'onFileSystemRoots',
