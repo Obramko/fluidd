@@ -1,37 +1,40 @@
 import { getFilamentMismatches } from '../filament-check'
 
 describe('getFilamentMismatches', () => {
-  const white = { type: 'PLA', name: 'White' }
-  const black = { type: 'PETG', name: 'Black' }
+  const pla = { type: 'PLA', name: 'White' }
+  const petg = { type: 'PETG', name: 'Black' }
 
   it('accepts two matching filaments', () => {
-    expect(getFilamentMismatches({ filament_name: ['White', 'Black'] }, [white, black])).toEqual([])
+    expect(getFilamentMismatches({ filament_type: ['PLA', 'petg'] }, [pla, petg])).toEqual([])
   })
 
-  it('reports each tool with another filament', () => {
-    expect(getFilamentMismatches({ filament_name: ['Red', 'Black'] }, [white, black])).toEqual([
-      { tool: 0, expected: 'Red', loaded: 'White' }
+  it('accepts another name for the same type', () => {
+    const file = { filament_name: ['Generic PLA @V-Core'], filament_type: ['PLA'] }
+
+    expect(getFilamentMismatches(file, [pla])).toEqual([])
+  })
+
+  it('reports each tool with another type', () => {
+    expect(getFilamentMismatches({ filament_type: ['PETG', 'PETG'] }, [pla, petg])).toEqual([
+      { tool: 0, expected: 'PETG', loaded: 'PLA' }
     ])
   })
 
-  it('accepts a file with fewer filaments than are loaded', () => {
-    expect(getFilamentMismatches({ filament_name: ['White'] }, [white, black])).toEqual([])
-  })
-
-  it('compares a tool with its own filament when another tool is empty', () => {
-    expect(getFilamentMismatches({ filament_name: ['White', 'Black'] }, [{}, black])).toEqual([])
-  })
-
   it('only looks at the tools the file uses when Moonraker knows them', () => {
-    const file = { filament_name: ['Red', 'Black'], referenced_tools: [1] }
+    const file = { filament_type: ['PETG', 'PETG'], referenced_tools: [1] }
 
-    expect(getFilamentMismatches(file, [white, black])).toEqual([])
+    expect(getFilamentMismatches(file, [pla, petg])).toEqual([])
   })
 
-  it.each([[{}], [{ name: '' }], [{ name: 'unknown' }]])(
+  it.each([[{}], [{ type: '' }], [{ type: 'unknown' }]])(
     'raises no alarm for the loaded filament %o',
     loaded => {
-      expect(getFilamentMismatches({ filament_name: ['White'] }, [loaded])).toEqual([])
+      expect(getFilamentMismatches({ filament_type: ['PLA'] }, [loaded])).toEqual([])
     }
   )
+
+  it('raises no alarm without metadata or for a tool that does not exist', () => {
+    expect(getFilamentMismatches({}, [pla])).toEqual([])
+    expect(getFilamentMismatches({ filament_type: ['PLA', 'PLA', 'ABS'] }, [pla, pla])).toEqual([])
+  })
 })

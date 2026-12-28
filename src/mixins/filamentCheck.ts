@@ -35,7 +35,7 @@ export default class FilamentCheckMixin extends Mixins(IdexMixin) {
    * ones and the user doesn't want to print it.
    */
   async confirmFilaments(file?: AppFile | AppFileWithMeta): Promise<boolean> {
-    if (!this.isIdex || !file || !('filament_name' in file)) {
+    if (!this.isIdex || !file || !('filament_type' in file)) {
       return true
     }
 
