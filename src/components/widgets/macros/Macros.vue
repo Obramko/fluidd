@@ -7,9 +7,10 @@
     >
       <v-expansion-panel
         v-for="category in macros"
+        v-show="category.macros.length > 0"
         :key="`category-${category.id}`"
       >
-        <v-expansion-panel-header>
+        <v-expansion-panel-header :style="categoryStyle(category)">
           <template #actions>
             <v-icon
               dense
@@ -66,7 +67,14 @@
 <script lang="ts">
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
+import type { Macro, MacroCategory } from '@/store/macros/types'
+import { isHiddenInState } from '@/util/macro-visibility'
 import MacroBtn from './MacroBtn.vue'
+
+type MacroGroup = Omit<MacroCategory, 'name' | 'visible' | 'count'> & {
+  name: string | null
+  macros: Macro[]
+}
 
 @Component({
   components: {
@@ -74,8 +82,24 @@ import MacroBtn from './MacroBtn.vue'
   }
 })
 export default class Macros extends Mixins(StateMixin) {
-  get macros() {
-    return this.$typedGetters['macros/getVisibleMacros']
+  /**
+   * Hidden categories stay in the list without macros, because the expanded
+   * ones are saved by index.
+   */
+  get macros(): MacroGroup[] {
+    const categories: MacroGroup[] = this.$typedGetters['macros/getVisibleMacros']
+    const state = this.printerState
+
+    return categories.map(category => ({
+      ...category,
+      macros: isHiddenInState(category, state)
+        ? []
+        : category.macros.filter(macro => !isHiddenInState(macro, state))
+    }))
+  }
+
+  categoryStyle({ color }: MacroGroup) {
+    return color ? { borderLeft: `solid 4px ${color}` } : undefined
   }
 
   get expanded() {

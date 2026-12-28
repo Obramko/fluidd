@@ -100,6 +100,7 @@
         :title="categoryDialogState.title"
         :label="categoryDialogState.label"
         :name="categoryDialogState.name"
+        :category="categoryDialogState.category"
         @save="categoryDialogState.handler"
       />
     </v-card>
@@ -107,6 +108,7 @@
 </template>
 
 <script lang="ts">
+import { omit } from 'lodash-es'
 import type Sortable from 'sortablejs'
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
@@ -137,10 +139,7 @@ export default class MacroSettings extends Mixins(StateMixin) {
   }
 
   set categories(value: MacroCategory[]) {
-    const categories = value.map(({ id, name }) => ({
-      id,
-      name
-    }))
+    const categories = value.map(category => omit(category, 'visible', 'count'))
 
     this.$typedDispatch('macros/updateCategories', categories)
   }
@@ -193,9 +192,10 @@ export default class MacroSettings extends Mixins(StateMixin) {
     this.$typedDispatch('macros/addCategory', category)
   }
 
-  handleEditCategory(name: string) {
+  handleEditCategory(name: string, options: Partial<MacroCategory>) {
     const category = {
       ...this.categoryDialogState.category,
+      ...options,
       name
     }
     this.$typedDispatch('macros/editCategory', category)

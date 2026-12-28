@@ -1542,5 +1542,10 @@ app:
       mirror: Mirror
       park: Park
       single: Single
+    macros:
+      hide_while: Hide while
+      paused: Paused
+      printing: Printing
+      standby: Not printing
     z_offset:
       clear: Set the Z offset to zero

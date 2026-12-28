@@ -1,10 +1,12 @@
+import type { MacroHideOptions } from '@/util/macro-visibility'
+
 export interface MacrosState {
   stored: Macro[]
   categories: MacroCategory[]
   expanded: number[]
 }
 
-export interface Macro {
+export interface Macro extends MacroHideOptions {
   name: string
   description?: string
   alias?: string
@@ -19,9 +21,10 @@ export interface Macro {
   variables?: Record<string, unknown>
 }
 
-export interface MacroCategory {
+export interface MacroCategory extends MacroHideOptions {
   id: string
   name: string
+  color?: string
   count?: number
   visible?: number
 }

@@ -61,6 +61,15 @@
 
       <v-divider />
 
+      <app-setting :title="$t('app.ratos.macros.hide_while')">
+        <macro-hide-select
+          :value="macro"
+          @input="handleHideOptions"
+        />
+      </app-setting>
+
+      <v-divider />
+
       <app-setting :title="$t('app.general.label.visible')">
         <v-switch
           v-model="macro.visible"
@@ -76,8 +85,14 @@
 <script lang="ts">
 import { Component, Vue, Prop, VModel } from 'vue-property-decorator'
 import type { Macro, MacroCategory } from '@/store/macros/types'
+import type { MacroHideOptions } from '@/util/macro-visibility'
+import MacroHideSelect from './MacroHideSelect.vue'
 
-@Component({})
+@Component({
+  components: {
+    MacroHideSelect
+  }
+})
 export default class MacroSettingsDialog extends Vue {
   @VModel({ type: Boolean })
   open?: boolean
@@ -98,6 +113,10 @@ export default class MacroSettingsDialog extends Vue {
 
   set color(value: string | undefined) {
     this.macro.color = value
+  }
+
+  handleHideOptions(options: MacroHideOptions) {
+    Object.assign(this.macro, options)
   }
 
   handleResetColor() {

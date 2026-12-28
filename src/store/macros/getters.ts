@@ -6,6 +6,9 @@ export const MACRO_DEFAULTS = {
   alias: '',
   visible: true,
   disabledWhilePrinting: false,
+  hideWhilePrinting: false,
+  hideWhilePaused: false,
+  hideWhileStandby: false,
   color: '',
   categoryId: '0',
   order: undefined
@@ -77,14 +80,13 @@ export const getters = {
     const categories = [...state.categories, defaultCategory]
 
     return categories
-      .map(({ id, name }) => {
+      .map(category => {
         const macros: Macro[] = getters
-          .getMacrosByCategory(id)
+          .getMacrosByCategory(category.id)
           .filter((macro: Macro) => macro.visible)
 
         return {
-          id,
-          name,
+          ...category,
           macros
         }
       })
@@ -119,15 +121,12 @@ export const getters = {
    */
   getCategories: (state, getters) => {
     const categories: MacroCategory[] = state.categories.map(category => {
-      const { id, name } = category
-
-      const macros: Macro[] = getters.getMacrosByCategory(id)
+      const macros: Macro[] = getters.getMacrosByCategory(category.id)
       const count = macros.length
       const visible = macros.filter(macro => macro.visible).length
 
       return {
-        id,
-        name,
+        ...category,
         visible,
         count
       }
