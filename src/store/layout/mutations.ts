@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import type { MutationTree } from 'vuex'
+import { mergeExtraContainers } from '@/util/ratos-settings'
 import type { DiagnosticsCardContainer } from '../diagnostics/types'
 import { createState } from './state'
 import type { LayoutConfig, LayoutState, LayoutContainer } from './types'
@@ -42,6 +43,8 @@ export const mutations = {
         const migratableLayoutKey = migratableLayoutKeys.find(key => layoutKey.startsWith(key))
 
         if (migratableLayoutKey) {
+          mergeExtraContainers(currentLayout)
+
           const defaultLayout = defaultLayouts[migratableLayoutKey]
           const defaultComponentIds = new Set(
             Object.values(defaultLayout)

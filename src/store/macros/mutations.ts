@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid'
 import Vue from 'vue'
 import type { MutationTree } from 'vuex'
 import { MACRO_DEFAULTS } from '@/store/macros/getters'
+import { sortCategories } from '@/util/ratos-settings'
 import { createState } from './state'
 import type { Macro, MacroCategory, MacrosState } from './types'
 
@@ -27,6 +28,7 @@ export const mutations = {
   initMacros(state, payload: Partial<MacrosState>) {
     if (payload && payload.categories) {
       if (typeof payload.categories[0] === 'string') payload.categories = []
+      payload.categories = sortCategories(payload.categories)
     }
     if (payload) Object.assign(state, payload)
   },
