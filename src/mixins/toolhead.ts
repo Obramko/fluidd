@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import { Component } from 'vue-property-decorator'
-import type { Extruder, KlippyApp } from '@/store/printer/types'
+import type { Extruder, KlippyApp, KnownExtruder } from '@/store/printer/types'
+import { getDrivenExtruders, isExtruderReady } from '@/util/idex'
 
 @Component
 export default class ToolheadMixin extends Vue {
@@ -16,20 +17,26 @@ export default class ToolheadMixin extends Vue {
     return this.$typedGetters['printer/getActiveExtruder']
   }
 
-  get extruderReady(): boolean {
-    const activeExtruder = this.activeExtruder
+  /**
+   * The active extruder and every extruder that moves with it. Klipper itself
+   * only checks the temperature of the active one.
+   */
+  get drivenExtruders(): Extruder[] {
+    const knownExtruders: KnownExtruder[] = this.$typedGetters['printer/getExtruders']
 
-    return (
-      activeExtruder?.can_extrude ??
-      (activeExtruder !== undefined &&
-        activeExtruder.temperature >= 0 &&
-        activeExtruder.min_extrude_temp >= 0 &&
-        activeExtruder.temperature >= activeExtruder.min_extrude_temp)
-    )
+    const extruders = knownExtruders
+      .map(({ key }): Extruder | undefined => this.$typedGetters['printer/getExtruderByName'](key))
+      .filter(extruder => extruder !== undefined)
+
+    return getDrivenExtruders(this.activeExtruder, extruders)
+  }
+
+  get extruderReady(): boolean {
+    return this.drivenExtruders.length > 0 && this.drivenExtruders.every(isExtruderReady)
   }
 
   get extruderDisconnected(): boolean {
-    return this.activeExtruder?.disconnected ?? false
+    return this.drivenExtruders.some(({ disconnected }) => disconnected)
   }
 
   get filamentDiameter(): number {

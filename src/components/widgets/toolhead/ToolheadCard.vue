@@ -47,6 +47,7 @@
               $t('app.tool.tooltip.extruder_disabled', { min: activeExtruder?.min_extrude_temp })
             "
           />
+          <div v-if="drivenExtruders.length > 1">{{ coldExtruderNames }}</div>
         </v-tooltip>
 
         <v-tooltip
@@ -183,6 +184,7 @@ import { Component, Mixins, Prop } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { Macro } from '@/store/macros/types'
+import { isExtruderReady } from '@/util/idex'
 import Toolhead from './Toolhead.vue'
 
 type Tool = {
@@ -201,6 +203,13 @@ type Tool = {
 export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin) {
   @Prop({ type: Boolean })
   readonly narrow?: boolean
+
+  get coldExtruderNames(): string {
+    return this.drivenExtruders
+      .filter(extruder => !isExtruderReady(extruder))
+      .map(({ key }) => this.$filters.prettyCase(key))
+      .join(', ')
+  }
 
   get liveExtruderVelocity(): number {
     return this.$typedState.printer.printer.motion_report?.live_extruder_velocity ?? 0

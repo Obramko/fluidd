@@ -1,3 +1,5 @@
+import type { Extruder } from '@/store/printer/types'
+
 export type IdexMode = 'single' | 'copy' | 'mirror'
 
 /**
@@ -22,3 +24,27 @@ export const getIdexMode = (dualCarriage?: Klipper.DualCarriageState): IdexMode 
 
   return 'single'
 }
+
+/**
+ * Returns every extruder that moves when the active one is told to extrude:
+ * the active extruder itself and those synced to its motion queue.
+ */
+export const getDrivenExtruders = (
+  activeExtruder: Extruder | undefined,
+  extruders: Extruder[]
+): Extruder[] =>
+  activeExtruder
+    ? [
+        activeExtruder,
+        ...extruders.filter(
+          ({ key, motion_queue }) =>
+            key !== activeExtruder.key && motion_queue === activeExtruder.key
+        )
+      ]
+    : []
+
+export const isExtruderReady = (extruder: Extruder): boolean =>
+  extruder.can_extrude ??
+  (extruder.temperature >= 0 &&
+    extruder.min_extrude_temp >= 0 &&
+    extruder.temperature >= extruder.min_extrude_temp)
