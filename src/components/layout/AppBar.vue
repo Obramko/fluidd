@@ -24,6 +24,14 @@
         <v-icon>$menuAlt</v-icon>
       </app-btn>
 
+      <img
+        v-if="customLogoSrc"
+        :src="customLogoSrc"
+        :alt="instanceName"
+        class="custom-logo d-none d-sm-block"
+        @error="customLogoSrc = ''"
+      />
+
       <v-toolbar-title class="printer-title text--secondary">
         <router-link :to="{ name: 'home' }">
           {{ instanceName }}
@@ -228,7 +236,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins } from 'vue-property-decorator'
+import { Component, Mixins, Watch } from 'vue-property-decorator'
 import { SocketActions } from '@/api/socketActions'
 import UserPasswordDialog from '@/components/settings/auth/UserPasswordDialog.vue'
 import PendingChangesDialog from '@/components/settings/PendingChangesDialog.vue'
@@ -256,6 +264,16 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
   menu = false
   userPasswordDialogOpen = false
   pendingChangesDialogOpen = false
+  customLogoSrc = ''
+
+  get customLogo(): string | undefined {
+    return this.$typedGetters['config/getCustomThemeFile']('appbar-logo', ['.svg'])
+  }
+
+  @Watch('customLogo', { immediate: true })
+  async onCustomLogo(value: string | undefined) {
+    this.customLogoSrc = value ? await this.createFileUrlWithToken(value, 'config') : ''
+  }
 
   get supportsAuth(): boolean {
     return this.$typedGetters['server/componentSupport']('authorization')
@@ -528,6 +546,14 @@ export default class AppBar extends Mixins(StateMixin, ServicesMixin, FilesMixin
   max-width: 50%;
   align-items: center;
   height: inherit;
+}
+
+.custom-logo {
+  flex: none;
+  height: 40px;
+  max-width: 60%;
+  margin-right: 8px;
+  object-fit: contain;
 }
 
 .printer-title {
