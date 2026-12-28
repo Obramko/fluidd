@@ -1,0 +1,157 @@
+<template>
+  <app-dialog
+    v-model="open"
+    :title="macroName"
+    max-width="450"
+    :save-button-text="$t('app.general.btn.send')"
+    :save-button-disabled="!klippyReady || printerPrinting || disconnected || !valid"
+    :valid.sync="valid"
+    @save="handleSubmit"
+  >
+    <v-card-text>
+      <app-named-container :label="$t('app.ratos.filament.label.toolhead')">
+        <app-btn-group class="d-flex">
+          <app-btn
+            v-for="(extruder, index) in extruders"
+            :key="extruder.key"
+            class="px-0 flex-grow-1"
+            :color="index === toolhead ? 'primary' : undefined"
+            @click="selectToolhead(index)"
+          >
+            T{{ index }}
+          </app-btn>
+        </app-btn-group>
+      </app-named-container>
+
+      <div
+        v-if="loadedFilament"
+        class="mt-2 text-body-2 secondary--text"
+      >
+        {{ loadedFilament }}
+      </div>
+
+      <v-text-field
+        v-model.number="temperature"
+        class="mt-4"
+        type="number"
+        outlined
+        dense
+        hide-details="auto"
+        suffix="°C"
+        :label="$t('app.ratos.filament.label.temperature')"
+        :rules="[
+          $rules.required,
+          $rules.numberValid,
+          $rules.numberGreaterThanOrEqual(minTemperature),
+          $rules.numberLessThanOrEqual(maxTemperature)
+        ]"
+        @focus="$event.target.select()"
+      />
+    </v-card-text>
+  </app-dialog>
+</template>
+
+<script lang="ts">
+import { Component, Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
+import StateMixin from '@/mixins/state'
+import ToolheadMixin from '@/mixins/toolhead'
+import type { Macro } from '@/store/macros/types'
+import type { Extruder, KnownExtruder } from '@/store/printer/types'
+import type { Spool } from '@/store/spoolman/types'
+import { gcodeCommandBuilder } from '@/util/gcode-helpers'
+import gcodeMacroParams from '@/util/gcode-macro-params'
+
+/**
+ * Asks for the toolhead and the temperature before a load or unload macro
+ * that takes the TOOLHEAD and TEMP parameters.
+ */
+@Component({})
+export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin) {
+  @VModel({ type: Boolean })
+  open?: boolean
+
+  @Prop({ type: Object, required: true })
+  readonly macro!: Macro
+
+  valid = true
+  toolhead = 0
+  temperature = 0
+
+  get macroName(): string {
+    return this.macro.name.toUpperCase()
+  }
+
+  get extruders(): KnownExtruder[] {
+    return this.$typedGetters['printer/getExtruders']
+  }
+
+  get extruder(): Extruder | undefined {
+    const key = this.extruders[this.toolhead]?.key
+
+    return key && this.$typedGetters['printer/getExtruderByName'](key)
+  }
+
+  get disconnected(): boolean {
+    return this.extruder?.disconnected ?? true
+  }
+
+  get minTemperature(): number {
+    return this.extruder?.min_extrude_temp ?? 170
+  }
+
+  get maxTemperature(): number {
+    return this.extruder?.config.max_temp ?? 300
+  }
+
+  get toolMacro(): Macro | undefined {
+    return this.$typedGetters['macros/getMacroByName'](`T${this.toolhead}`)
+  }
+
+  get spool(): Spool | undefined {
+    const spoolId = this.toolMacro?.variables?.spool_id
+
+    return spoolId ? this.$typedGetters['spoolman/getSpoolById'](+spoolId) : undefined
+  }
+
+  get loadedFilament(): string {
+    const { filament_name, filament_type } = this.toolMacro?.variables ?? {}
+
+    return this.spool?.filament_name || [filament_type, filament_name].filter(Boolean).join(' – ')
+  }
+
+  get suggestedTemperature(): number {
+    const defaultTemperature = gcodeMacroParams(this.macro.config?.gcode ?? '').find(
+      ({ name }) => name.toUpperCase() === 'TEMP'
+    )?.value
+
+    return (
+      this.spool?.filament.settings_extruder_temp ||
+      Number(this.toolMacro?.variables?.filament_temp) ||
+      Number(defaultTemperature) ||
+      this.minTemperature
+    )
+  }
+
+  @Watch('open')
+  onOpenChanged(value: boolean) {
+    if (value) {
+      const active = this.extruders.findIndex(({ key }) => key === this.activeExtruder?.key)
+
+      this.selectToolhead(Math.max(active, 0))
+    }
+  }
+
+  selectToolhead(toolhead: number) {
+    this.toolhead = toolhead
+    this.temperature = this.suggestedTemperature
+  }
+
+  handleSubmit() {
+    this.sendGcode(
+      gcodeCommandBuilder(this.macroName, { TOOLHEAD: this.toolhead, TEMP: this.temperature }),
+      `${this.$waits.onMacro}${this.macroName}`
+    )
+    this.open = false
+  }
+}
+</script>

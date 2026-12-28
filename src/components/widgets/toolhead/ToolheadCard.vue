@@ -152,7 +152,7 @@
                 v-if="tool.name !== '-'"
                 :key="tool.name"
                 :disabled="tool.disabled || (tool.wait && hasWait(tool.wait))"
-                @click="sendGcode(tool.name, tool.wait)"
+                @click="tool.click ? tool.click() : sendGcode(tool.name, tool.wait)"
               >
                 <v-list-item-icon>
                   <app-icon :loading="tool.wait && hasWait(tool.wait)">
@@ -176,14 +176,23 @@
     </template>
 
     <toolhead />
+
+    <filament-dialog
+      v-if="filamentMacro"
+      v-model="filamentDialogOpen"
+      :macro="filamentMacro"
+    />
   </collapsable-card>
 </template>
 
 <script lang="ts">
 import { Component, Mixins, Prop } from 'vue-property-decorator'
+import FilamentDialog from '@/components/widgets/idex/FilamentDialog.vue'
+import IdexMixin from '@/mixins/idex'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { Macro } from '@/store/macros/types'
+import gcodeMacroParams from '@/util/gcode-macro-params'
 import { isExtruderReady } from '@/util/idex'
 import Toolhead from './Toolhead.vue'
 
@@ -193,16 +202,21 @@ type Tool = {
   disabled?: boolean
   wait?: string
   icon?: string
+  click?: () => void
 }
 
 @Component({
   components: {
+    FilamentDialog,
     Toolhead
   }
 })
-export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin) {
+export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin, IdexMixin) {
   @Prop({ type: Boolean })
   readonly narrow?: boolean
+
+  filamentMacro: Macro | null = null
+  filamentDialogOpen = false
 
   get coldExtruderNames(): string {
     return this.drivenExtruders
@@ -309,7 +323,8 @@ export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin) {
             ? `M701 (${loadFilamentMacro.description || this.$t('app.general.label.load_filament')})`
             : undefined,
         icon: '$loadFilament',
-        disabled: !(ignoreMinExtrudeTemp || this.extruderReady) || this.extruderDisconnected
+        disabled: !(ignoreMinExtrudeTemp || this.extruderReady) || this.extruderDisconnected,
+        ...this.filamentTool(loadFilamentMacro)
       })
     }
 
@@ -325,7 +340,8 @@ export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin) {
             ? `M702 (${unloadFilamentMacro.description || this.$t('app.general.label.unload_filament')})`
             : undefined,
         icon: '$unloadFilament',
-        disabled: !(ignoreMinExtrudeTemp || this.extruderReady) || this.extruderDisconnected
+        disabled: !(ignoreMinExtrudeTemp || this.extruderReady) || this.extruderDisconnected,
+        ...this.filamentTool(unloadFilamentMacro)
       })
     }
 
@@ -476,6 +492,26 @@ export default class ToolheadCard extends Mixins(StateMixin, ToolheadMixin) {
     }
 
     return tools
+  }
+
+  /**
+   * Properties of the load and unload tools that ask for the toolhead first.
+   */
+  filamentTool(macro: Macro): Partial<Tool> {
+    const params = gcodeMacroParams(macro.config?.gcode ?? '')
+
+    if (!this.isIdex || !params.some(({ name }) => name.toUpperCase() === 'TOOLHEAD')) {
+      return {}
+    }
+
+    return {
+      wait: `${this.$waits.onMacro}${macro.name.toUpperCase()}`,
+      click: async () => {
+        this.filamentMacro = macro
+        await this.$nextTick()
+        this.filamentDialogOpen = true
+      }
+    }
   }
 
   get printerSupportsForceMove(): boolean {

@@ -1522,6 +1522,10 @@ app:
       restore_backup: Restore Backup
       delete_backup: Delete Backup
   ratos:
+    filament:
+      label:
+        temperature: Temperature
+        toolhead: Toolhead
     idex:
       copy: Copy
       mirror: Mirror
