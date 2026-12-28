@@ -58,6 +58,7 @@ export const createState = (): ConfigState => {
         showSaveConfigAndRestart: true,
         showUploadAndPrint: true,
         flipConsoleLayout: false,
+        consoleHeight: 300,
         cameraFullscreenAction: 'embed',
         printerPowerDevice: null,
         topNavPowerToggle: null,

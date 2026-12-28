@@ -137,6 +137,7 @@ export interface GeneralConfig {
   showSaveConfigAndRestart: boolean
   showUploadAndPrint: boolean
   flipConsoleLayout: boolean
+  consoleHeight: number
   cameraFullscreenAction: CameraFullscreenAction
   printerPowerDevice: null | string
   topNavPowerToggle: null | string

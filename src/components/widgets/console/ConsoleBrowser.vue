@@ -17,6 +17,7 @@
         :class="{
           'console-scroller-fullscreen': fullscreen
         }"
+        :style="fullscreen ? undefined : `height: ${consoleHeight}px`"
         :reversed="flipLayout"
         v-on="$listeners"
       >
@@ -83,6 +84,10 @@ export default class ConsoleBrowser extends Mixins(StateMixin) {
     return this.$typedState.config.uiSettings.general.flipConsoleLayout
   }
 
+  get consoleHeight(): number {
+    return this.$typedState.config.uiSettings.general.consoleHeight
+  }
+
   get orderedItems() {
     const items = [...this.items]
 
@@ -120,10 +125,6 @@ export default class ConsoleBrowser extends Mixins(StateMixin) {
   font-size: 1rem; // 15 px
   font-weight: 100 !important;
   padding-left: 4px;
-}
-
-.console-scroller {
-  height: 300px;
 }
 
 .console-scroller-fullscreen {
