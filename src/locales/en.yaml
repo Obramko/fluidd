@@ -1540,3 +1540,5 @@ app:
       mirror: Mirror
       park: Park
       single: Single
+    z_offset:
+      clear: Set the Z offset to zero

@@ -32,6 +32,26 @@
       >
         <span class="secondary--text">{{ $t('app.general.label.z_offset') }}&nbsp;</span>
         <span>{{ zHomingOrigin.toFixed(3) }}mm</span>
+        <v-tooltip
+          v-if="zHomingOrigin !== 0"
+          bottom
+        >
+          <template #activator="{ on, attrs }">
+            <app-btn
+              v-bind="attrs"
+              :loading="hasWait($waits.onZAdjust)"
+              :disabled="!klippyReady"
+              icon
+              x-small
+              class="ml-1"
+              v-on="on"
+              @click="clearZOffset"
+            >
+              <v-icon small> $reset </v-icon>
+            </app-btn>
+          </template>
+          <span>{{ $t('app.ratos.z_offset.clear') }}</span>
+        </v-tooltip>
       </div>
     </v-col>
     <v-col cols="6">
@@ -174,6 +194,12 @@ export default class ZHeightAdjust extends Mixins(StateMixin) {
     const zHomed: boolean = this.$typedGetters['printer/getHomedAxes']('z')
     const gcode = `SET_GCODE_OFFSET Z_ADJUST=${direction}${this.moveDistance} MOVE=${+zHomed}`
     this.sendGcode(gcode, this.$waits.onZAdjust)
+  }
+
+  clearZOffset() {
+    const zHomed: boolean = this.$typedGetters['printer/getHomedAxes']('z')
+
+    this.sendGcode(`SET_GCODE_OFFSET Z=0 MOVE=${+zHomed}`, this.$waits.onZAdjust)
   }
 
   handleZOffsetApply() {
