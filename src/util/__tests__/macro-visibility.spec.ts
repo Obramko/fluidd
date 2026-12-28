@@ -23,7 +23,13 @@ describe('isHiddenInState', () => {
     expect(hiddenStates({ hideWhilePaused: true })).toEqual(['paused'])
   })
 
-  it('hides in standby', () => {
-    expect(hiddenStates({ hideWhileStandby: true })).toEqual(['ready', 'idle'])
+  it('hides in standby whenever no print is running or paused', () => {
+    expect(hiddenStates({ hideWhileStandby: true })).toEqual([
+      'ready',
+      'cancelled',
+      'busy',
+      'idle',
+      'loading'
+    ])
   })
 })
