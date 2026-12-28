@@ -1522,6 +1522,12 @@ app:
       restore_backup: Restore Backup
       delete_backup: Delete Backup
   ratos:
+    extruder:
+      label:
+        target: Target temperature
+      msg:
+        both_move: Both extruders move in copy and mirror mode
+      title: Extruder
     filament:
       label:
         temperature: Temperature

@@ -48,3 +48,26 @@ export const isExtruderReady = (extruder: Extruder): boolean =>
   (extruder.temperature >= 0 &&
     extruder.min_extrude_temp >= 0 &&
     extruder.temperature >= extruder.min_extrude_temp)
+
+/**
+ * Returns the scripts that extrude with the given extruder and leave the active
+ * one as it was. The second script has to be sent on its own: Klipper stops a
+ * script at the first error, and the wrong extruder would stay active.
+ */
+export const getExtrudeScripts = (
+  extruder: string,
+  activeExtruder: string,
+  amount: number,
+  rate: number
+): string[] => {
+  const move = `M83\nG1 E${amount} F${rate * 60}`
+
+  if (extruder === activeExtruder) {
+    return [move]
+  }
+
+  return [
+    `ACTIVATE_EXTRUDER EXTRUDER=${extruder}\n${move}`,
+    `ACTIVATE_EXTRUDER EXTRUDER=${activeExtruder}`
+  ]
+}

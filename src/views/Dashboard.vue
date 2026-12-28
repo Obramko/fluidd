@@ -41,6 +41,7 @@ import BedMeshCard from '@/components/widgets/bedmesh/BedMeshCard.vue'
 import CameraCard from '@/components/widgets/camera/CameraCard.vue'
 import ConsoleCard from '@/components/widgets/console/ConsoleCard.vue'
 import GcodePreviewCard from '@/components/widgets/gcode-preview/GcodePreviewCard.vue'
+import ExtruderCard from '@/components/widgets/idex/ExtruderCard.vue'
 import JobQueueCard from '@/components/widgets/job-queue/JobQueueCard.vue'
 import JobsCard from '@/components/widgets/jobs/JobsCard.vue'
 import PrinterLimitsCard from '@/components/widgets/limits/PrinterLimitsCard.vue'
@@ -62,6 +63,7 @@ import type { LayoutConfig, LayoutContainer } from '@/store/layout/types'
     PrinterStatusCard,
     JobsCard,
     ToolheadCard,
+    ExtruderCard,
     MacrosCard,
     TemperatureCard,
     CameraCard,
@@ -146,6 +148,10 @@ export default class Dashboard extends Mixins(StateMixin) {
     return this.$typedGetters['server/componentSupport']('spoolman')
   }
 
+  get supportsIdex(): boolean {
+    return this.$typedState.printer.printer.dual_carriage != null
+  }
+
   get supportsMmu(): boolean {
     return this.$typedState.printer.printer.mmu != null
   }
@@ -223,6 +229,7 @@ export default class Dashboard extends Mixins(StateMixin) {
   filtered(item: LayoutConfig) {
     // Take care of special cases.
     if (this.inLayout) return false
+    if (item.id === 'extruder-card' && !this.supportsIdex) return true
     if (item.id === 'camera-card' && !this.hasCameras) return true
     if (item.id === 'macros-card' && !this.hasMacros) return true
     if (item.id === 'outputs-card' && !this.hasOutputs) return true

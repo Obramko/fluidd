@@ -1,5 +1,5 @@
 import type { Extruder } from '@/store/printer/types'
-import { getDrivenExtruders, getIdexMode, isExtruderReady } from '../idex'
+import { getDrivenExtruders, getExtrudeScripts, getIdexMode, isExtruderReady } from '../idex'
 
 const extruder = (key: string, state: Partial<Extruder> = {}): Extruder => ({
   key,
@@ -80,5 +80,18 @@ describe('isExtruderReady', () => {
 
     expect(isExtruderReady(cold)).toBe(false)
     expect(isExtruderReady(hot)).toBe(true)
+  })
+})
+
+describe('getExtrudeScripts', () => {
+  it('extrudes in one script with the active extruder', () => {
+    expect(getExtrudeScripts('extruder', 'extruder', 10, 5)).toEqual(['M83\nG1 E10 F300'])
+  })
+
+  it('puts the active extruder back in a script of its own', () => {
+    expect(getExtrudeScripts('extruder1', 'extruder', -10, 5)).toEqual([
+      'ACTIVATE_EXTRUDER EXTRUDER=extruder1\nM83\nG1 E-10 F300',
+      'ACTIVATE_EXTRUDER EXTRUDER=extruder'
+    ])
   })
 })

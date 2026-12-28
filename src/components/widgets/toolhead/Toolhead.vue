@@ -9,7 +9,7 @@
         align="start"
       >
         <v-col class="controls-wrapper">
-          <extruder-selection v-if="hasMultipleExtruders" />
+          <extruder-selection v-if="hasMultipleExtruders && !hasExtruderCard" />
           <template v-if="!printerPrinting">
             <toolhead-control-cross v-if="toolheadControlStyle === 'cross'" />
             <toolhead-control-bars v-else-if="toolheadControlStyle === 'bars'" />
@@ -20,7 +20,7 @@
 
         <v-col class="controls-wrapper">
           <toolhead-position />
-          <extruder-moves v-if="!printerPrinting && hasExtruder" />
+          <extruder-moves v-if="!printerPrinting && hasExtruder && !hasExtruderCard" />
           <z-height-adjust v-if="!printerPrinting" />
         </v-col>
       </v-row>
@@ -46,6 +46,7 @@
 <script lang="ts">
 import { Component, Mixins } from 'vue-property-decorator'
 import IdexModeControl from '@/components/widgets/idex/IdexModeControl.vue'
+import IdexMixin from '@/mixins/idex'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { ToolheadControlStyle } from '@/store/config/types'
@@ -79,9 +80,16 @@ import ZHeightAdjust from './ZHeightAdjust.vue'
     IdexModeControl
   }
 })
-export default class Toolhead extends Mixins(StateMixin, ToolheadMixin) {
+export default class Toolhead extends Mixins(StateMixin, ToolheadMixin, IdexMixin) {
+  /**
+   * On an IDEX printer the extruder controls have a card of their own.
+   */
+  get hasExtruderCard(): boolean {
+    return this.isIdex && this.$typedGetters['layout/isEnabledInCurrentLayout']('extruder-card')
+  }
+
   get showPressureAdvance(): boolean {
-    return this.activeExtruder?.pressure_advance !== undefined
+    return !this.hasExtruderCard && this.activeExtruder?.pressure_advance !== undefined
   }
 
   get toolheadControlStyle(): ToolheadControlStyle {
