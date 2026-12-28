@@ -53,6 +53,9 @@ export const isExtruderReady = (extruder: Extruder): boolean =>
  * Returns the scripts that extrude with the given extruder and leave the active
  * one as it was. The second script has to be sent on its own: Klipper stops a
  * script at the first error, and the wrong extruder would stay active.
+ *
+ * ACTIVATE_EXTRUDER also resets the extrusion factor, so the state is saved
+ * before the first change and restored after the last one.
  */
 export const getExtrudeScripts = (
   extruder: string,
@@ -61,13 +64,14 @@ export const getExtrudeScripts = (
   rate: number
 ): string[] => {
   const move = `M83\nG1 E${amount} F${rate * 60}`
+  const restore = 'RESTORE_GCODE_STATE NAME=_ui_extruder'
 
   if (extruder === activeExtruder) {
-    return [move]
+    return [`SAVE_GCODE_STATE NAME=_ui_extruder\n${move}\n${restore}`]
   }
 
   return [
-    `ACTIVATE_EXTRUDER EXTRUDER=${extruder}\n${move}`,
-    `ACTIVATE_EXTRUDER EXTRUDER=${activeExtruder}`
+    `SAVE_GCODE_STATE NAME=_ui_extruder\nACTIVATE_EXTRUDER EXTRUDER=${extruder}\n${move}`,
+    `ACTIVATE_EXTRUDER EXTRUDER=${activeExtruder}\n${restore}`
   ]
 }

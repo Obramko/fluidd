@@ -85,13 +85,15 @@ describe('isExtruderReady', () => {
 
 describe('getExtrudeScripts', () => {
   it('extrudes in one script with the active extruder', () => {
-    expect(getExtrudeScripts('extruder', 'extruder', 10, 5)).toEqual(['M83\nG1 E10 F300'])
+    expect(getExtrudeScripts('extruder', 'extruder', 10, 5)).toEqual([
+      'SAVE_GCODE_STATE NAME=_ui_extruder\nM83\nG1 E10 F300\nRESTORE_GCODE_STATE NAME=_ui_extruder'
+    ])
   })
 
   it('puts the active extruder back in a script of its own', () => {
     expect(getExtrudeScripts('extruder1', 'extruder', -10, 5)).toEqual([
-      'ACTIVATE_EXTRUDER EXTRUDER=extruder1\nM83\nG1 E-10 F300',
-      'ACTIVATE_EXTRUDER EXTRUDER=extruder'
+      'SAVE_GCODE_STATE NAME=_ui_extruder\nACTIVATE_EXTRUDER EXTRUDER=extruder1\nM83\nG1 E-10 F300',
+      'ACTIVATE_EXTRUDER EXTRUDER=extruder\nRESTORE_GCODE_STATE NAME=_ui_extruder'
     ])
   })
 })
