@@ -4,11 +4,20 @@
     :title="macroName"
     max-width="450"
     :save-button-text="$t('app.general.btn.send')"
-    :save-button-disabled="!klippyReady || printerPrinting || disconnected || !valid"
+    :save-button-disabled="!klippyReady || printerPrinting || !singleMode || disconnected || !valid"
     :valid.sync="valid"
     @save="handleSubmit"
   >
     <v-card-text>
+      <v-alert
+        v-if="!singleMode"
+        dense
+        text
+        type="warning"
+      >
+        {{ $t('app.ratos.filament.msg.single_mode_only') }}
+      </v-alert>
+
       <app-named-container :label="$t('app.ratos.filament.label.toolhead')">
         <app-btn-group class="d-flex">
           <app-btn
@@ -16,6 +25,7 @@
             :key="extruder.key"
             class="px-0 flex-grow-1"
             :color="index === toolhead ? 'primary' : undefined"
+            :disabled="!singleMode"
             @click="selectToolhead(index)"
           >
             T{{ index }}
@@ -53,6 +63,7 @@
 
 <script lang="ts">
 import { Component, Mixins, Prop, VModel, Watch } from 'vue-property-decorator'
+import IdexMixin from '@/mixins/idex'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
 import type { Macro } from '@/store/macros/types'
@@ -66,7 +77,7 @@ import gcodeMacroParams from '@/util/gcode-macro-params'
  * that takes the TOOLHEAD and TEMP parameters.
  */
 @Component({})
-export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin) {
+export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin, IdexMixin) {
   @VModel({ type: Boolean })
   open?: boolean
 
@@ -79,6 +90,14 @@ export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin) {
 
   get macroName(): string {
     return this.macro.name.toUpperCase()
+  }
+
+  /**
+   * In copy and mirror mode the second extruder follows the first one, so
+   * RatOS can't move the filament of a single toolhead.
+   */
+  get singleMode(): boolean {
+    return this.idexMode === 'single'
   }
 
   get extruders(): KnownExtruder[] {

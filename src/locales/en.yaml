@@ -1526,6 +1526,8 @@ app:
       label:
         temperature: Temperature
         toolhead: Toolhead
+      msg:
+        single_mode_only: Switch to single mode to load or unload the filament of one toolhead
     idex:
       copy: Copy
       mirror: Mirror
