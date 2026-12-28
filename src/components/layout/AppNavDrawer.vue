@@ -111,6 +111,8 @@
           >
             {{ $t('app.general.title.settings') }}
           </app-nav-item>
+
+          <app-custom-nav-items />
         </div>
 
         <template
@@ -149,10 +151,15 @@
 <script lang="ts">
 import { Component, Mixins, VModel } from 'vue-property-decorator'
 
+import AppCustomNavItems from '@/components/layout/AppCustomNavItems.vue'
 import BrowserMixin from '@/mixins/browser'
 import StateMixin from '@/mixins/state'
 
-@Component({})
+@Component({
+  components: {
+    AppCustomNavItems
+  }
+})
 export default class AppNavDrawer extends Mixins(StateMixin, BrowserMixin) {
   @VModel({ type: Boolean })
   open?: boolean
