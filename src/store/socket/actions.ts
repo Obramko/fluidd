@@ -6,6 +6,7 @@ import { SocketActions } from '@/api/socketActions'
 import { EventBus } from '@/eventBus'
 import { Globals } from '@/globals'
 import i18n from '@/plugins/i18n'
+import { saveDefaultSettings } from '@/util/default-settings'
 import {
   isMoonrakerClientError,
   isMoonrakerNotFoundError,
@@ -60,7 +61,10 @@ const tryGetErrorMessageFromJson = (message: string): string | null => {
   return null
 }
 
-const getMoonrakerDatabase = async <T = Record<string, unknown>>(namespace: string) => {
+const getMoonrakerDatabase = async <T = Record<string, unknown>>(
+  namespace: string,
+  onAbsent: () => T | Promise<T>
+): Promise<T | undefined> => {
   try {
     const response = await SocketActions.serverDatabaseGetItem<T>(undefined, namespace)
 
@@ -69,7 +73,7 @@ const getMoonrakerDatabase = async <T = Record<string, unknown>>(namespace: stri
     consola.debug('Error reading database namespace', namespace, e)
 
     // Only an absent namespace is empty, after any other error its content is unknown
-    return isSocketError(e) && isMoonrakerNotFoundError(e) ? ({} as T) : undefined
+    return isSocketError(e) && isMoonrakerNotFoundError(e) ? onAbsent() : undefined
   }
 }
 
@@ -198,7 +202,7 @@ export const actions = {
    * JSON-RPC -32601 (very old Moonraker that predates `server.connection.identify`).
    * Aborts silently if the socket drops mid-flight.
    */
-  async runIdentify({ dispatch, rootGetters, state }) {
+  async runIdentify({ dispatch, rootGetters, rootState, state }) {
     // Skip identify when the socket is already identified (e.g. post-access.login
     // re-uses the same physical socket; Moonraker has already re-authenticated it
     // as the new user). server.connection.identify is one-shot per connection.
@@ -245,6 +249,9 @@ export const actions = {
 
     if (state.status !== 'identifying') return
 
+    const { connectionId } = state
+    const isCurrent = () => state.connectionId === connectionId
+
     await Promise.all(
       Object.values(Globals.MOONRAKER_DB).map(async ({ NAMESPACE, ROOTS }) => {
         const roots = Object.values<{
@@ -257,7 +264,13 @@ export const actions = {
           return
         }
 
-        const data = await getMoonrakerDatabase(NAMESPACE)
+        const data = await getMoonrakerDatabase<Record<string, unknown>>(NAMESPACE, () =>
+          NAMESPACE === Globals.MOONRAKER_DB.fluidd.NAMESPACE
+            ? saveDefaultSettings(rootState.config.apiUrl, isCurrent)
+            : {}
+        )
+
+        if (!isCurrent()) return
 
         await Promise.all(
           roots.map(async root => {
