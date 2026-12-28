@@ -6,6 +6,11 @@
     no-actions
   >
     <v-card-text>
+      <exclude-objects-map
+        class="my-4"
+        @cancel="cancelObject"
+      />
+
       <v-simple-table>
         <tbody>
           <tr
@@ -47,8 +52,13 @@ import { Component, Mixins, VModel } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { ExcludeObjectPart } from '@/store/printer/types'
 import { encodeGcodeParamValue } from '@/util/gcode-helpers'
+import ExcludeObjectsMap from './ExcludeObjectsMap.vue'
 
-@Component({})
+@Component({
+  components: {
+    ExcludeObjectsMap
+  }
+})
 export default class ExcludeObjectsDialog extends Mixins(StateMixin) {
   @VModel({ type: Boolean })
   open?: boolean
