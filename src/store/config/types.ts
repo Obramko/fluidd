@@ -246,6 +246,8 @@ export interface TemperaturePreset {
   name: string
   values: Record<string, TemperaturePresetValue>
   gcode?: string
+  order?: number
+  visible?: boolean
 }
 
 export interface TemperaturePresetValue {

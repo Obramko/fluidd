@@ -162,6 +162,13 @@ export const mutations = {
   },
 
   /**
+   * Save the presets in the given order
+   */
+  setPresetsOrder(state, payload: TemperaturePreset[]) {
+    state.uiSettings.dashboard.tempPresets = payload.map((preset, order) => ({ ...preset, order }))
+  },
+
+  /**
    * Remove a preset
    */
   setRemovePreset(state, payload: TemperaturePreset) {

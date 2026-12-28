@@ -79,6 +79,17 @@
         <v-divider :key="`fan:divider:${item.name}`" />
       </template>
 
+      <app-setting :title="$t('app.general.label.visible')">
+        <v-switch
+          :input-value="preset.visible !== false"
+          class="mt-0 pt-0"
+          hide-details
+          @change="$set(preset, 'visible', Boolean($event))"
+        />
+      </app-setting>
+
+      <v-divider />
+
       <app-setting :title="$t('app.setting.label.thermal_preset_gcode')">
         <v-textarea
           v-model="preset.gcode"

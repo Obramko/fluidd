@@ -54,9 +54,11 @@ export const getters = {
       presets.push(preset)
     })
 
-    return presets.sort((a, b) => {
-      return a.name.localeCompare(b.name)
-    })
+    // Presets that were never sorted by hand have no order and go last, by name.
+    return presets.sort(
+      (a, b) =>
+        (a.order ?? presets.length) - (b.order ?? presets.length) || a.name.localeCompare(b.name)
+    )
   },
 
   getCustomThemeFile:

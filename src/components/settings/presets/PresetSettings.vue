@@ -25,40 +25,48 @@
         </app-btn>
       </app-setting>
 
-      <template v-for="preset in presets">
-        <v-divider :key="`preset:divider:${preset.id}`" />
-
-        <app-setting
+      <app-draggable
+        v-model="presets"
+        :options="draggableOptions"
+      >
+        <section
+          v-for="preset in presets"
           :key="`preset::${preset.id}`"
-          :title="preset.name"
-          :r-cols="2"
         >
-          <template #sub-title>
-            <span
-              v-for="(value, k) in preset.values"
-              v-show="value.active"
-              :key="k"
-              class="mr-2"
+          <v-divider />
+
+          <app-setting :r-cols="2">
+            <template #title>
+              <app-drag-icon class="me-1" />
+              {{ preset.name }}
+            </template>
+            <template #sub-title>
+              <span
+                v-for="(value, k) in preset.values"
+                v-show="value.active"
+                :key="k"
+                class="mr-2"
+              >
+                {{ k }}: {{ value.value }}<small>°C</small>
+              </span>
+            </template>
+
+            <app-btn
+              icon
+              @click.stop="openEditDialog(preset)"
             >
-              {{ k }}: {{ value.value }}<small>°C</small>
-            </span>
-          </template>
+              <v-icon dense> $edit </v-icon>
+            </app-btn>
 
-          <app-btn
-            icon
-            @click.stop="openEditDialog(preset)"
-          >
-            <v-icon dense> $edit </v-icon>
-          </app-btn>
-
-          <app-btn
-            icon
-            @click.stop="handleRemovePreset(preset)"
-          >
-            <v-icon dense> $delete </v-icon>
-          </app-btn>
-        </app-setting>
-      </template>
+            <app-btn
+              icon
+              @click.stop="handleRemovePreset(preset)"
+            >
+              <v-icon dense> $delete </v-icon>
+            </app-btn>
+          </app-setting>
+        </section>
+      </app-draggable>
 
       <preset-dialog
         v-if="dialogState.active"
@@ -71,6 +79,7 @@
 </template>
 
 <script lang="ts">
+import type Sortable from 'sortablejs'
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import type { TemperaturePreset } from '@/store/config/types'
@@ -94,6 +103,14 @@ export default class PresetSettings extends Mixins(StateMixin) {
   get presets(): TemperaturePreset[] {
     return this.$typedGetters['config/getTempPresets']
   }
+
+  set presets(value: TemperaturePreset[]) {
+    this.$typedDispatch('config/updatePresetsOrder', value)
+  }
+
+  readonly draggableOptions: Sortable.Options = Object.freeze({
+    group: 'preset-settings'
+  })
 
   dialogState: any = {
     active: false,

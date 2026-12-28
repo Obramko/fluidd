@@ -141,6 +141,17 @@ export const actions = {
   },
 
   /**
+   * Save the temp presets in the given order
+   */
+  async updatePresetsOrder({ commit, state }, payload: TemperaturePreset[]) {
+    commit('setPresetsOrder', payload)
+    SocketActions.serverDatabasePostItem(
+      'uiSettings.dashboard.tempPresets',
+      state.uiSettings.dashboard.tempPresets
+    )
+  },
+
+  /**
    * Remove a temp preset
    */
   async removePreset({ commit, state }, payload: TemperaturePreset) {
