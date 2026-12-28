@@ -1,6 +1,6 @@
 import Vue from 'vue'
 import type { MutationTree } from 'vuex'
-import { mergeExtraContainers } from '@/util/ratos-settings'
+import { adoptColumnLayouts, mergeExtraContainers } from '@/util/ratos-settings'
 import type { DiagnosticsCardContainer } from '../diagnostics/types'
 import { createState } from './state'
 import type { LayoutConfig, LayoutState, LayoutContainer } from './types'
@@ -29,6 +29,8 @@ export const mutations = {
           payload.layouts[layoutKey] = defaultLayout
         }
       }
+
+      adoptColumnLayouts(payload.layouts)
 
       // migrate existing layouts
       const migratableLayoutKeys = ['dashboard']

@@ -1,4 +1,4 @@
-import { mergeExtraContainers, migrateCategories } from '../ratos-settings'
+import { adoptColumnLayouts, mergeExtraContainers, migrateCategories } from '../ratos-settings'
 
 describe('mergeExtraContainers', () => {
   it('moves the cards of the fifth and sixth column to the fourth', () => {
@@ -28,6 +28,55 @@ describe('mergeExtraContainers', () => {
     mergeExtraContainers(layout)
 
     expect(layout).toEqual({ container1: ['a'], container2: [], container3: ['b'], container4: [] })
+  })
+})
+
+describe('adoptColumnLayouts', () => {
+  it('uses the layout with the closest number of columns for each size', () => {
+    const layouts: Record<string, string> = {
+      dashboard: 'default',
+      'dashboard-2-a-user': 'two',
+      'dashboard-3-a-user': 'three',
+      'dashboard-6-a-user': 'six',
+      'dashboard-1-other': 'other'
+    }
+
+    adoptColumnLayouts(layouts)
+
+    expect(layouts).toMatchObject({
+      dashboard: 'default',
+      'dashboard-xs-a-user': 'two',
+      'dashboard-sm-a-user': 'two',
+      'dashboard-md-a-user': 'two',
+      'dashboard-lg-a-user': 'three',
+      'dashboard-xl-a-user': 'three',
+      'dashboard-xl-other': 'other'
+    })
+  })
+
+  it('keeps the layouts this version has saved', () => {
+    const layouts = { 'dashboard-4-user': 'old', 'dashboard-xl-user': 'new' }
+
+    adoptColumnLayouts(layouts)
+
+    expect(layouts['dashboard-xl-user']).toBe('new')
+  })
+
+  it('copies the layouts, so that a change of one leaves the others alone', () => {
+    const layouts: Record<string, string[]> = { 'dashboard-1-user': ['a'] }
+
+    adoptColumnLayouts(layouts)
+    layouts['dashboard-xs-user'].push('b')
+
+    expect(layouts['dashboard-sm-user']).toEqual(['a'])
+  })
+
+  it('does nothing without such layouts', () => {
+    const layouts = { dashboard: 'default', 'dashboard-lg-user': 'new' }
+
+    adoptColumnLayouts(layouts)
+
+    expect(Object.keys(layouts)).toEqual(['dashboard', 'dashboard-lg-user'])
   })
 })
 
