@@ -68,7 +68,8 @@ const getMoonrakerDatabase = async <T = Record<string, unknown>>(namespace: stri
   } catch (e) {
     consola.debug('Error reading database namespace', namespace, e)
 
-    return {} as T
+    // Only an absent namespace is empty, after any other error its content is unknown
+    return isSocketError(e) && isMoonrakerNotFoundError(e) ? ({} as T) : undefined
   }
 }
 
@@ -260,14 +261,14 @@ export const actions = {
 
         await Promise.all(
           roots.map(async root => {
-            const value = root.name ? data[root.name] : data
+            const value = root.name ? data?.[root.name] : data
 
             if (root.migrate_only) {
               if (value) {
                 await dispatch(root.dispatch, value, { root: true })
               }
             } else {
-              if (!value) {
+              if (data && !value) {
                 try {
                   await SocketActions.serverDatabasePostItem(root.name, {}, NAMESPACE)
                 } catch (e) {
