@@ -92,7 +92,7 @@ import type { FilamentProfile } from '@/store/filamentProfiles/types'
 import type { Macro } from '@/store/macros/types'
 import type { Extruder, KnownExtruder } from '@/store/printer/types'
 import type { Spool } from '@/store/spoolman/types'
-import { isKnown } from '@/util/filament-check'
+import { isKnown, sanitizeFilamentText } from '@/util/filament-check'
 import { gcodeCommandBuilder } from '@/util/gcode-helpers'
 import gcodeMacroParams from '@/util/gcode-macro-params'
 
@@ -241,8 +241,8 @@ export default class FilamentDialog extends Mixins(StateMixin, ToolheadMixin, Id
   get profileParams(): Record<string, string> {
     return this.profile
       ? {
-          _NAME: `"${this.profile.name}"`,
-          _TYPE: `"${this.profile.type}"`
+          _NAME: `"${sanitizeFilamentText(this.profile.name)}"`,
+          _TYPE: `"${sanitizeFilamentText(this.profile.type)}"`
         }
       : {}
   }

@@ -110,6 +110,7 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator'
 import type { FilamentProfile } from '@/store/filamentProfiles/types'
+import { sanitizeFilamentText } from '@/util/filament-check'
 
 /**
  * The filaments offered by the load dialog.
@@ -132,8 +133,8 @@ export default class FilamentProfileSettings extends Vue {
     if (this.draft) {
       this.$typedDispatch('filamentProfiles/saveFilamentProfile', {
         ...this.draft,
-        name: this.draft.name.trim(),
-        type: this.draft.type.trim()
+        name: sanitizeFilamentText(this.draft.name),
+        type: sanitizeFilamentText(this.draft.type)
       })
     }
 

@@ -43,3 +43,13 @@ export const getFilamentMismatches = (
       : []
   })
 }
+
+/**
+ * RatOS puts the name of a filament into quoted parameters and variables of its
+ * macros, where these characters would end the value or start a comment.
+ */
+export const sanitizeFilamentText = (text: string) =>
+  text
+    .replace(/["'\\;#{}]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()

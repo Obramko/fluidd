@@ -1,4 +1,4 @@
-import { getFilamentMismatches } from '../filament-check'
+import { getFilamentMismatches, sanitizeFilamentText } from '../filament-check'
 
 describe('getFilamentMismatches', () => {
   const pla = { type: 'PLA', name: 'White' }
@@ -36,5 +36,17 @@ describe('getFilamentMismatches', () => {
   it('raises no alarm without metadata or for a tool that does not exist', () => {
     expect(getFilamentMismatches({}, [pla])).toEqual([])
     expect(getFilamentMismatches({ filament_type: ['PLA', 'PLA', 'ABS'] }, [pla, pla])).toEqual([])
+  })
+})
+
+describe('sanitizeFilamentText', () => {
+  it('removes what would break the RatOS macros', () => {
+    expect(sanitizeFilamentText(`Bob's "PLA"; #1 {x}`)).toBe('Bob s PLA 1 x')
+  })
+
+  it('keeps ordinary names', () => {
+    expect(sanitizeFilamentText('Prusament PETG-CF (Grün) 1.75')).toBe(
+      'Prusament PETG-CF (Grün) 1.75'
+    )
   })
 })
