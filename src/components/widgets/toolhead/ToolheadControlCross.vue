@@ -121,7 +121,10 @@
     >
       <v-col
         cols="auto"
-        class="ml-12 mr-7"
+        class="ml-12"
+        :class="{
+          'mr-7': !printerSupportsLeveling
+        }"
       >
         <app-btn-toolhead-move
           :color="axisButtonColor(yHomed)"
@@ -131,8 +134,15 @@
         />
       </v-col>
       <v-col
+        v-if="printerSupportsLeveling"
         cols="auto"
-        class="ml-7"
+        class="ml-2"
+      >
+        <toolhead-control-level />
+      </v-col>
+      <v-col
+        cols="auto"
+        :class="printerSupportsLeveling ? 'ml-2' : 'ml-7'"
       >
         <app-btn-toolhead-move
           :color="axisButtonColor(zHomed)"
@@ -189,10 +199,15 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import StateMixin from '@/mixins/state'
 import ToolheadMixin from '@/mixins/toolhead'
+import ToolheadControlLevel from './ToolheadControlLevel.vue'
 
 type Axis = 'X' | 'Y' | 'Z'
 
-@Component({})
+@Component({
+  components: {
+    ToolheadControlLevel
+  }
+})
 export default class ToolheadControlCross extends Mixins(StateMixin, ToolheadMixin) {
   moveLength: number | null = null
 

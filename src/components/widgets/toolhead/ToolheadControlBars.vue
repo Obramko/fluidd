@@ -40,6 +40,13 @@
           </v-icon>
           XY
         </app-btn>
+
+        <span
+          v-if="printerSupportsLeveling"
+          class="ml-2"
+        >
+          <toolhead-control-level />
+        </span>
       </v-col>
     </v-row>
   </div>
@@ -59,11 +66,13 @@ import ToolheadMixin from '@/mixins/toolhead'
 import type { Stepper } from '@/store/printer/types'
 import ToolheadControlBarsAxis from './ToolheadControlBarsAxis.vue'
 import ToolheadControlBarsStepper from './ToolheadControlBarsStepper.vue'
+import ToolheadControlLevel from './ToolheadControlLevel.vue'
 
 @Component({
   components: {
     ToolheadControlBarsAxis,
-    ToolheadControlBarsStepper
+    ToolheadControlBarsStepper,
+    ToolheadControlLevel
   }
 })
 export default class ToolheadControlBars extends Mixins(StateMixin, ToolheadMixin) {
