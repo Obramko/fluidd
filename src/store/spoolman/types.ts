@@ -7,6 +7,7 @@ export interface SpoolmanState {
   currency: string | null
   connected: boolean
   dialog: SpoolSelectionDialogState
+  idexDialog: IdexSpoolDialogState
   socket: WebSocket | null
   socketDiagnostic: HttpDiagnosticResult['kind'] | null
 }
@@ -48,6 +49,11 @@ export interface SpoolSelectionDialogState {
   selectedSpoolId?: number
   allowManualEntry?: boolean
   switchToManualEntry?: boolean
+}
+
+export interface IdexSpoolDialogState {
+  show: boolean
+  filename?: string
 }
 
 export interface WebsocketBasePayload {

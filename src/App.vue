@@ -83,6 +83,7 @@
           :title-finished="$t('app.firmware.status.finished')"
           @close="handleFirmwareDialogClose"
         />
+        <idex-spool-dialog />
         <spool-selection-dialog />
         <action-command-prompt-dialog />
         <keyboard-shortcuts-dialog />
@@ -112,6 +113,7 @@ import ActionCommandPromptDialog from '@/components/common/ActionCommandPromptDi
 import KeyboardShortcutsDialog from '@/components/common/KeyboardShortcutsDialog.vue'
 import FileSystemDownloadDialog from '@/components/widgets/filesystem/FileSystemDownloadDialog.vue'
 import FileSystemUploadDialog from '@/components/widgets/filesystem/FileSystemUploadDialog.vue'
+import IdexSpoolDialog from '@/components/widgets/idex/IdexSpoolDialog.vue'
 import SpoolSelectionDialog from '@/components/widgets/spoolman/SpoolSelectionDialog.vue'
 import { EventBus } from '@/eventBus'
 import BrowserMixin from '@/mixins/browser'
@@ -135,6 +137,7 @@ import MmuEditTtgMapDialog from './components/widgets/mmu/MmuEditTtgMapDialog.vu
     }
   },
   components: {
+    IdexSpoolDialog,
     SpoolSelectionDialog,
     FileSystemDownloadDialog,
     FileSystemUploadDialog,

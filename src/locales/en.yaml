@@ -1560,5 +1560,23 @@ app:
       paused: Paused
       printing: Printing
       standby: Not printing
+    spools:
+      btn:
+        change: Change
+        choose: Choose
+        print_anyway: Print anyway
+      label:
+        for_each: "%{amount} for each toolhead"
+        in_total: "%{amount} in total"
+        no_spool: No spool
+        sliced_for: Sliced for %{types}
+      msg:
+        amount_unknown: It is unknown how much filament the file needs
+        mismatch: The file is sliced for %{expected}, this toolhead has %{loaded}
+        no_spool: Its filament will not be counted
+        not_enough: "%{left} left, the whole print needs %{required}"
+        not_enough_both: "%{left} left, both toolheads together need %{required}"
+        unknown_spool: Spoolman does not know this spool
+      title: Spools for this print
     z_offset:
       clear: Set the Z offset to zero

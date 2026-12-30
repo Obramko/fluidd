@@ -31,11 +31,33 @@ export default class FilamentCheckMixin extends Mixins(IdexMixin) {
   }
 
   /**
+   * If the spools of both toolheads are asked for before a print. That dialog
+   * compares the filaments itself. It needs tool macros that hold a spool, and
+   * leaves prints with an MMU or AFC alone.
+   */
+  get usesIdexSpoolDialog(): boolean {
+    const { mmu, AFC } = this.$typedState.printer.printer
+
+    return (
+      this.isIdex &&
+      mmu?.enabled !== true &&
+      AFC == null &&
+      this.$typedState.config.uiSettings.spoolman.autoSpoolSelectionDialog &&
+      this.$typedGetters['spoolman/getAvailable'] &&
+      ['T0', 'T1'].every(name => {
+        const macro: Macro | undefined = this.$typedGetters['macros/getMacroByName'](name)
+
+        return macro?.variables != null && 'spool_id' in macro.variables
+      })
+    )
+  }
+
+  /**
    * Resolves to `false` when the file needs other filaments than the loaded
    * ones and the user doesn't want to print it.
    */
   async confirmFilaments(file?: AppFile | AppFileWithMeta): Promise<boolean> {
-    if (!this.isIdex || !file || !('filament_type' in file)) {
+    if (!this.isIdex || this.usesIdexSpoolDialog || !file || !('filament_type' in file)) {
       return true
     }
 

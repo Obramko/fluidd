@@ -1001,6 +1001,15 @@ export default class FileSystem extends Mixins(
       }
     }
 
+    if (this.usesIdexSpoolDialog) {
+      this.$typedCommit('spoolman/setIdexDialogState', {
+        show: true,
+        filename
+      })
+
+      return
+    }
+
     const spoolmanSupported: boolean = this.$typedGetters['spoolman/getAvailable']
     const autoSpoolSelectionDialog: boolean =
       this.$typedState.config.uiSettings.spoolman.autoSpoolSelectionDialog

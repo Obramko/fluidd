@@ -103,4 +103,24 @@ describe.each(starters)('a print from %s', (_, print) => {
 
     expect(store.state.spoolman.dialog).toEqual({ show: true, filename: 'part.gcode' })
   })
+  it('asks for the spools of both toolheads on IDEX, and nothing else', async () => {
+    setupPrinter({ idex: true, spools: [3, 3] })
+
+    await print()
+
+    expect(store.state.spoolman.idexDialog).toEqual({ show: true, filename: 'part.gcode' })
+    expect(store.state.spoolman.dialog.show).toBe(false)
+    expect(confirm).not.toHaveBeenCalled()
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  it('still compares the filaments on IDEX when the dialog is switched off', async () => {
+    setupPrinter({ idex: true, spools: [3, 3], settings: { autoSpoolSelectionDialog: false } })
+    confirm.mockResolvedValueOnce(false)
+
+    await print()
+
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(start).not.toHaveBeenCalled()
+  })
 })

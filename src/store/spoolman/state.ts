@@ -10,6 +10,9 @@ export const createState = (): SpoolmanState => {
     dialog: {
       show: false
     },
+    idexDialog: {
+      show: false
+    },
     socket: null,
     socketDiagnostic: null
   }

@@ -1,6 +1,10 @@
 import { markRaw } from 'vue'
 import type { MutationTree } from 'vuex'
-import type { SpoolmanState, SpoolSelectionDialogState } from '@/store/spoolman/types'
+import type {
+  IdexSpoolDialogState,
+  SpoolmanState,
+  SpoolSelectionDialogState
+} from '@/store/spoolman/types'
 import type { HttpDiagnosticResult } from '@/util/http-endpoint-diagnostics'
 import { createState } from './state'
 
@@ -23,6 +27,10 @@ export const mutations = {
 
   setDialogState(state, payload: SpoolSelectionDialogState) {
     state.dialog = payload
+  },
+
+  setIdexDialogState(state, payload: IdexSpoolDialogState) {
+    state.idexDialog = payload
   },
 
   setInfo(state, payload: Moonraker.Spoolman.Info) {
